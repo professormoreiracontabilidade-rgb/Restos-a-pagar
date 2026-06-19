@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards - Restos a Pagar</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(180deg,#0b3d91,#071f4f);
+    color:#111;
+}
+.container{
+    max-width:480px;
+    margin:auto;
+    min-height:100vh;
+    padding:16px;
+}
+.topo{
+    background:#ffffff;
+    border-radius:20px;
+    padding:18px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    margin-bottom:15px;
+}
+.topo h1{
+    margin:0;
+    color:#0b3d91;
+    font-size:24px;
+}
+.topo p{
+    margin:8px 0 0;
+    font-size:15px;
+    color:#333;
+    font-weight:bold;
+}
+.progresso{
+    background:#ffd54f;
+    color:#111;
+    border-radius:14px;
+    padding:10px;
+    font-weight:bold;
+    text-align:center;
+    margin-bottom:14px;
+}
+.card-area{
+    perspective:1200px;
+}
+.card{
+    width:100%;
+    min-height:430px;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .6s;
+    cursor:pointer;
+}
+.card.virado{
+    transform:rotateY(180deg);
+}
+.face{
+    position:absolute;
+    width:100%;
+    min-height:430px;
+    backface-visibility:hidden;
+    border-radius:22px;
+    padding:24px 20px;
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+.frente{
+    background:#ffe4ef;
+    border:4px solid #ffffff;
+}
+.verso{
+    background:#d9efff;
+    border:4px solid #ffffff;
+    transform:rotateY(180deg);
+}
+.etiqueta{
+    display:inline-block;
+    background:#0b3d91;
+    color:white;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:14px;
+    align-self:flex-start;
+}
+.pergunta{
+    font-size:27px;
+    line-height:1.25;
+    font-weight:900;
+    color:#111;
+}
+.resposta{
+    font-size:22px;
+    line-height:1.38;
+    font-weight:bold;
+    color:#111;
+}
+.dica{
+    margin-top:18px;
+    font-size:14px;
+    color:#333;
+    font-weight:bold;
+    text-align:center;
+}
+.botoes{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+}
+button{
+    border:0;
+    border-radius:16px;
+    padding:15px 10px;
+    font-size:17px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.25);
+}
+.btn{
+    flex:1;
+    background:#ffd54f;
+    color:#111;
+}
+.reiniciar{
+    width:100%;
+    margin-top:10px;
+    background:#ffffff;
+    color:#0b3d91;
+}
+.rodape{
+    margin-top:16px;
+    text-align:center;
+    color:white;
+    font-size:13px;
+    font-weight:bold;
+}
+.marcador{
+    background:#fff3cd;
+    padding:2px 6px;
+    border-radius:6px;
+}
+@media(max-width:380px){
+    .pergunta{font-size:24px}
+    .resposta{font-size:20px}
+    .card,.face{min-height:450px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="topo">
+        <h1>📚 Restos a Pagar</h1>
+        <p>Flashcards Mobile — Professor Moreira</p>
+    </div>
+
+    <div class="progresso" id="progresso">Cartão 1 de 40</div>
+
+    <div class="card-area">
+        <div class="card" id="card" onclick="virarCard()">
+            <div class="face frente">
+                <span class="etiqueta">PERGUNTA</span>
+                <div class="pergunta" id="pergunta"></div>
+                <div class="dica">Toque no cartão para virar</div>
+            </div>
+            <div class="face verso">
+                <span class="etiqueta">RESPOSTA</span>
+                <div class="resposta" id="resposta"></div>
+                <div class="dica">Toque novamente para voltar</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="botoes">
+        <button class="btn" onclick="voltar(event)">⬅️ Voltar</button>
+        <button class="btn" onclick="avancar(event)">Avançar ➡️</button>
+    </div>
+    <button class="reiniciar" onclick="reiniciar(event)">🔄 Reiniciar</button>
+
+    <div class="rodape">
+        Curso de Contabilidade Professor Moreira
+    </div>
+</div>
+
+<script>
+const cards = [
+{
+p:"O que são Restos a Pagar?",
+r:"São despesas empenhadas, liquidadas ou não, que não foram pagas ou canceladas até 31 de dezembro."
+},
+{
+p:"Qual é a data-chave para identificar Restos a Pagar?",
+r:"31 de dezembro, data de encerramento do exercício financeiro."
+},
+{
+p:"Restos a Pagar podem ser de exercícios anteriores?",
+r:"Sim. Podem ser despesas empenhadas no exercício atual ou em exercícios anteriores, desde que ainda não tenham sido pagas ou canceladas."
+},
+{
+p:"Restos a Pagar sempre passaram pela liquidação?",
+r:"Não. Eles podem ter sido liquidados ou não. Por isso existem os processados e os não processados."
+},
+{
+p:"Quais são os dois tipos de Restos a Pagar?",
+r:"Restos a Pagar Processados e Restos a Pagar Não Processados."
+},
+{
+p:"O que são Restos a Pagar Processados?",
+r:"São despesas empenhadas, liquidadas e não pagas até o encerramento do exercício."
+},
+{
+p:"Fórmula mental dos Restos a Pagar Processados?",
+r:"Empenhou + Liquidou + Não Pagou = Restos a Pagar Processados."
+},
+{
+p:"O que são Restos a Pagar Não Processados?",
+r:"São despesas empenhadas e não pagas até o encerramento do exercício, mas que ainda não foram liquidadas."
+},
+{
+p:"Fórmula mental dos Restos a Pagar Não Processados?",
+r:"Empenhou + Não Liquidou + Não Pagou = Restos a Pagar Não Processados."
+},
+{
+p:"O que diz o art. 36 da Lei 4.320/64?",
+r:"Consideram-se Restos a Pagar as despesas empenhadas, mas não pagas até 31 de dezembro, distinguindo-se as processadas das não processadas."
+},
+{
+p:"Segundo o MCASP, o que são Restos a Pagar?",
+r:"São despesas regularmente empenhadas, do exercício atual ou anterior, mas não pagas ou canceladas até 31 de dezembro."
+},
+{
+p:"O empenho cria obrigação definitiva de pagamento?",
+r:"Não. O empenho reserva dotação, mas não cria obrigação definitiva de pagamento."
+},
+{
+p:"Despesa apenas empenhada pode ser cancelada?",
+r:"Sim. Se ainda não foi liquidada, ela pode ser inscrita em Restos a Pagar ou cancelada."
+},
+{
+p:"Restos a Pagar Processados podem ser cancelados?",
+r:"Em regra, não. Como já houve liquidação, o credor já possui direito ao crédito."
+},
+{
+p:"Restos a Pagar Não Processados podem ser cancelados?",
+r:"Sim. Como ainda não houve liquidação, eles podem ser cancelados."
+},
+{
+p:"Qual é a lógica da liquidação nos Restos a Pagar?",
+r:"A liquidação confirma que o credor cumpriu sua obrigação. Por isso, após a liquidação, a Administração reconhece o direito do credor."
+},
+{
+p:"Empenhos de créditos plurianuais entram em Restos a Pagar quando?",
+r:"Somente no último ano de vigência do crédito, se ainda não tiverem sido liquidados."
+},
+{
+p:"Na inscrição, Restos a Pagar são despesa de que tipo?",
+r:"Na inscrição, são considerados Despesas Orçamentárias."
+},
+{
+p:"No pagamento, Restos a Pagar são despesa de que tipo?",
+r:"No pagamento, são considerados Despesas Extraorçamentárias."
+},
+{
+p:"Por que o pagamento de Restos a Pagar é extraorçamentário?",
+r:"Porque o empenho pertenceu a exercício anterior. No exercício atual ocorre apenas o pagamento."
+},
+{
+p:"O que diz o art. 35 da Lei 4.320/64 sobre despesas?",
+r:"Pertencem ao exercício financeiro as despesas nele legalmente empenhadas."
+},
+{
+p:"Qual é a regra de ouro para saber se a despesa pertence ao exercício?",
+r:"Olhe o empenho. A despesa pertence ao exercício em que foi legalmente empenhada."
+},
+{
+p:"Ordenar inscrição de despesa não empenhada em Restos a Pagar é permitido?",
+r:"Não. É crime contra as finanças públicas."
+},
+{
+p:"Qual crime está no art. 359-B do Código Penal?",
+r:"Ordenar ou autorizar a inscrição em Restos a Pagar de despesa não previamente empenhada ou que exceda limite legal."
+},
+{
+p:"Qual é a pena do art. 359-B?",
+r:"Detenção de 6 meses a 2 anos."
+},
+{
+p:"O que veda o art. 42 da LRF?",
+r:"Nos últimos dois quadrimestres do mandato, é vedado contrair obrigação sem disponibilidade de caixa suficiente para cumpri-la."
+},
+{
+p:"Qual crime está no art. 359-C do Código Penal?",
+r:"Assumir obrigação no último ano do mandato sem poder pagá-la no exercício ou sem disponibilidade de caixa para a parcela seguinte."
+},
+{
+p:"Qual é a pena do art. 359-C?",
+r:"Reclusão de 1 a 4 anos."
+},
+{
+p:"Restos a Pagar integram qual tipo de dívida pública?",
+r:"Integram a Dívida Flutuante."
+},
+{
+p:"O que é Dívida Flutuante?",
+r:"É o conjunto de passivos financeiros exigíveis em prazo menor que 12 meses."
+},
+{
+p:"Dívida Flutuante precisa de nova autorização orçamentária para pagamento?",
+r:"Não. Em regra, não precisa, pois já houve autorização anterior ou se trata de dispêndio extraorçamentário."
+},
+{
+p:"O que diz o art. 92 da Lei 4.320/64?",
+r:"A dívida flutuante compreende os Restos a Pagar, excluídos os serviços da dívida."
+},
+{
+p:"Qual Decreto traz regras importantes sobre Restos a Pagar?",
+r:"O Decreto 93.872/86."
+},
+{
+p:"Segundo o Decreto 93.872/86, Restos a Pagar Não Processados liquidados até 30 de junho viram o quê?",
+r:"Viraram Restos a Pagar Processados, com prescrição de 5 anos."
+},
+{
+p:"O que ocorre com Restos a Pagar Não Processados não liquidados até 30 de junho?",
+r:"São bloqueados e a Secretaria do Tesouro Nacional providenciará seu cancelamento até o encerramento do exercício."
+},
+{
+p:"Se Restos a Pagar bloqueados e cancelados forem reclamados depois, entram como quê?",
+r:"Entram como Despesas de Exercícios Anteriores — DEA."
+},
+{
+p:"O que são Despesas de Exercícios Anteriores — DEA?",
+r:"São despesas de obrigações referentes a exercícios anteriores que não foram empenhadas ou tiveram seus empenhos cancelados."
+},
+{
+p:"Quais são as três situações que geram DEA?",
+r:"Despesas não processadas na época própria; Restos a Pagar com prescrição interrompida; compromissos reconhecidos após o encerramento do exercício."
+},
+{
+p:"Qual elemento de despesa é usado para DEA?",
+r:"Elemento 92 — Despesas de Exercícios Anteriores."
+},
+{
+p:"Qual é a diferença principal entre Restos a Pagar e DEA?",
+r:"Restos a Pagar já tiveram empenho anterior. DEA exige novo empenho no exercício atual."
+}
+];
+
+let atual = 0;
+const pergunta = document.getElementById("pergunta");
+const resposta = document.getElementById("resposta");
+const progresso = document.getElementById("progresso");
+const card = document.getElementById("card");
+
+function carregar(){
+    pergunta.innerHTML = cards[atual].p;
+    resposta.innerHTML = cards[atual].r;
+    progresso.innerHTML = "Cartão " + (atual+1) + " de " + cards.length;
+    card.classList.remove("virado");
+}
+function virarCard(){
+    card.classList.toggle("virado");
+}
+function avancar(e){
+    e.stopPropagation();
+    if(atual < cards.length-1){
+        atual++;
+        carregar();
+    }
+}
+function voltar(e){
+    e.stopPropagation();
+    if(atual > 0){
+        atual--;
+        carregar();
+    }
+}
+function reiniciar(e){
+    e.stopPropagation();
+    atual = 0;
+    carregar();
+}
+carregar();
+</script>
+
+</body>
+</html>
